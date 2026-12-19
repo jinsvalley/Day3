@@ -1,11 +1,13 @@
-//csole.log("안녕하세요");
+const http = require("node:http");
 
-import http from "node:http";
+//const port = 3000;
 
 const server = http.createServer((req, res) => {
-  res.writeHead(405, { Allow: "GET" });
-  res.end("Hello Node.js Server!");
+//  res.writeHead(200, { "Content-Type": "text/plain; charset=utf-8" });
+  res.end("Hello!!!");
 });
+
+//server.listen(port, "127.0.0.1", () => {
 server.listen(3000, "127.0.0.1", () => {
-  console.log(`HTTP server listening at http://127.0.0.1:${port}`);
+  console.log("HTTP Server 실행");
 });

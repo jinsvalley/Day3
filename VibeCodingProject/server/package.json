@@ -1,0 +1,19 @@
+{
+  "name": "robo-room-api",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch index.js",
+    "start": "node --env-file-if-exists=.env index.js",
+    "test": "node --test"
+  },
+  "dependencies": {
+    "argon2": "^0.45.3",
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
+    "express-session": "^1.19.0",
+    "zod": "^4.6.7"
+  }
+}

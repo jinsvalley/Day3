@@ -1,0 +1,38 @@
+export const demoEvents = [
+  {
+    id: 'demo-1',
+    title: 'Focus time',
+    start: '2026-12-19T09:30:00',
+    end: '2026-12-19T11:00:00',
+    backgroundColor: '#e8e7ff',
+    borderColor: '#e8e7ff',
+    textColor: '#49458d',
+  },
+  {
+    id: 'demo-2',
+    title: 'Lunch with Mina',
+    start: '2026-12-19T12:30:00',
+    end: '2026-12-19T13:30:00',
+    backgroundColor: '#dff1e8',
+    borderColor: '#dff1e8',
+    textColor: '#32694e',
+  },
+  {
+    id: 'demo-3',
+    title: 'Weekly planning',
+    start: '2026-12-19T15:00:00',
+    end: '2026-12-19T15:45:00',
+    backgroundColor: '#ffeadb',
+    borderColor: '#ffeadb',
+    textColor: '#895834',
+  },
+  {
+    id: 'demo-4',
+    title: 'Read for 20 minutes',
+    start: '2026-12-20',
+    allDay: true,
+    backgroundColor: '#f5e5ed',
+    borderColor: '#f5e5ed',
+    textColor: '#81516b',
+  },
+];
