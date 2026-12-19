@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="university.db의 테이블과 외래 키 관계를 보여주는 관계도"
+    />
+    <title>대학교 데이터베이스 관계도</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family:
+          Inter, Pretendard, "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif;
+        color: #172033;
+        background: #f3f6fb;
+        font-synthesis: none;
+        text-rendering: optimizeLegibility;
+        --ink: #172033;
+        --muted: #64748b;
+        --line: #dce4ef;
+        --blue: #2563eb;
+        --blue-soft: #eff6ff;
+        --violet: #7c3aed;
+        --violet-soft: #f5f3ff;
+        --teal: #0f766e;
+        --teal-soft: #f0fdfa;
+        --amber: #b45309;
+        --amber-soft: #fffbeb;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        min-width: 360px;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 12% 0%, #e8f0ff 0, transparent 34rem),
+          #f3f6fb;
+      }
+
+      .page {
+        width: min(1540px, calc(100% - 48px));
+        margin: 0 auto;
+        padding: 48px 0 64px;
+      }
+
+      .eyebrow {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 12px;
+        color: var(--blue);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.13em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow::before {
+        width: 20px;
+        height: 2px;
+        background: currentColor;
+        content: "";
+      }
+
+      h1,
+      h2,
+      p {
+        margin-top: 0;
+      }
+
+      h1 {
+        margin-bottom: 10px;
+        font-size: clamp(30px, 4vw, 42px);
+        letter-spacing: -0.055em;
+      }
+
+      .intro {
+        max-width: 720px;
+        margin-bottom: 24px;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.7;
+      }
+
+      .summary {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 9px;
+        margin-bottom: 28px;
+      }
+
+      .summary span {
+        padding: 7px 11px;
+        border: 1px solid #dfe7f2;
+        border-radius: 999px;
+        background: rgb(255 255 255 / 78%);
+        color: #475569;
+        font-size: 12px;
+        font-weight: 700;
+      }
+
+      .panel {
+        overflow: hidden;
+        border: 1px solid #e1e8f1;
+        border-radius: 20px;
+        background: rgb(255 255 255 / 90%);
+        box-shadow: 0 18px 55px rgb(34 55 90 / 8%);
+      }
+
+      .panel-heading {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 20px;
+        padding: 24px 28px 20px;
+      }
+
+      .panel-heading h2 {
+        margin-bottom: 5px;
+        font-size: 18px;
+        letter-spacing: -0.025em;
+      }
+
+      .panel-heading p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .scroll-hint {
+        flex: 0 0 auto;
+        color: #8491a5;
+        font-size: 12px;
+      }
+
+      .diagram-scroll {
+        overflow: auto;
+        border-top: 1px solid #edf1f6;
+        border-bottom: 1px solid #edf1f6;
+        background-color: #fbfcfe;
+        background-image: radial-gradient(#d7dfeb 0.75px, transparent 0.75px);
+        background-size: 18px 18px;
+        scrollbar-color: #b9c7d9 #f3f6fa;
+      }
+
+      .diagram-canvas {
+        position: relative;
+        width: 1440px;
+        height: 710px;
+        margin: 0 auto;
+      }
+
+      .relations {
+        position: absolute;
+        inset: 0;
+        width: 1440px;
+        height: 710px;
+        overflow: visible;
+      }
+
+      .relation-line {
+        fill: none;
+        stroke: #91a1b7;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2;
+        marker-end: url("#arrow");
+      }
+
+      .relation-label {
+        fill: #fff;
+        stroke: #dbe3ee;
+        stroke-width: 1;
+      }
+
+      .relation-text {
+        fill: #53647b;
+        font-size: 12px;
+        font-weight: 800;
+        text-anchor: middle;
+        dominant-baseline: middle;
+      }
+
+      .entity {
+        position: absolute;
+        width: 270px;
+        overflow: hidden;
+        border: 1px solid #dbe4ef;
+        border-radius: 13px;
+        background: #fff;
+        box-shadow: 0 10px 28px rgb(31 48 77 / 9%);
+      }
+
+      .entity.building {
+        top: 230px;
+        left: 40px;
+        width: 250px;
+        --accent: var(--teal);
+        --soft: var(--teal-soft);
+      }
+
+      .entity.department {
+        top: 230px;
+        left: 390px;
+        width: 300px;
+        --accent: var(--blue);
+        --soft: var(--blue-soft);
+      }
+
+      .entity.professor {
+        top: 55px;
+        left: 810px;
+        width: 280px;
+        --accent: var(--violet);
+        --soft: var(--violet-soft);
+      }
+
+      .entity.student {
+        top: 400px;
+        left: 810px;
+        width: 280px;
+        --accent: var(--amber);
+        --soft: var(--amber-soft);
+      }
+
+      .entity.course {
+        top: 230px;
+        left: 1170px;
+        width: 260px;
+        --accent: #c2415d;
+        --soft: #fff1f2;
+      }
+
+      .entity-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 14px 15px 13px;
+        border-bottom: 1px solid #edf1f6;
+        background: linear-gradient(110deg, var(--soft), #fff 90%);
+      }
+
+      .entity-title {
+        min-width: 0;
+      }
+
+      .entity-title h3 {
+        margin: 0 0 3px;
+        color: var(--ink);
+        font-size: 15px;
+        letter-spacing: -0.02em;
+      }
+
+      .entity-title code {
+        color: var(--muted);
+        font-size: 11px;
+      }
+
+      .entity-count {
+        flex: 0 0 auto;
+        padding: 4px 7px;
+        border-radius: 6px;
+        background: var(--soft);
+        color: var(--accent);
+        font-size: 10px;
+        font-weight: 800;
+      }
+
+      .fields {
+        margin: 0;
+        padding: 5px 13px 8px;
+        list-style: none;
+      }
+
+      .field {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 7px;
+        min-height: 34px;
+        border-bottom: 1px solid #f0f3f7;
+        font-size: 11px;
+      }
+
+      .field:last-child {
+        border-bottom: 0;
+      }
+
+      .field-main {
+        display: flex;
+        align-items: center;
+        min-width: 0;
+        gap: 6px;
+      }
+
+      .field-name {
+        overflow: hidden;
+        color: #26364c;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-weight: 700;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      .field-type {
+        color: #8a97aa;
+        font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+        font-size: 10px;
+      }
+
+      .badges {
+        display: flex;
+        flex: 0 0 auto;
+        gap: 3px;
+      }
+
+      .badge {
+        padding: 2px 4px;
+        border-radius: 4px;
+        background: #f1f5f9;
+        color: #64748b;
+        font-size: 8px;
+        font-weight: 900;
+        letter-spacing: 0.03em;
+      }
+
+      .badge.pk {
+        background: #e0e7ff;
+        color: #4338ca;
+      }
+
+      .badge.fk {
+        background: #dbeafe;
+        color: #1d4ed8;
+      }
+
+      .badge.uq {
+        background: #dcfce7;
+        color: #15803d;
+      }
+
+      .entity-note {
+        margin: 0 13px 12px;
+        padding: 7px 8px;
+        border-radius: 6px;
+        background: #f8fafc;
+        color: #65748a;
+        font-size: 10px;
+        line-height: 1.5;
+      }
+
+      .details {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
+        gap: 22px;
+        padding: 24px 28px 28px;
+      }
+
+      .details h2 {
+        margin-bottom: 14px;
+        font-size: 15px;
+      }
+
+      .relationship-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 9px;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .relationship-list li {
+        padding: 11px 12px;
+        border: 1px solid #e6ebf2;
+        border-radius: 9px;
+        color: #48576d;
+        font-size: 12px;
+        line-height: 1.55;
+      }
+
+      .relationship-list strong {
+        color: var(--ink);
+      }
+
+      .cardinality {
+        display: inline-block;
+        margin-right: 5px;
+        color: var(--blue);
+        font-weight: 900;
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 14px;
+      }
+
+      .legend-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        color: #64748b;
+        font-size: 11px;
+      }
+
+      .note {
+        margin: 0;
+        padding: 12px 13px;
+        border: 1px solid #fde68a;
+        border-radius: 9px;
+        background: #fffbeb;
+        color: #854d0e;
+        font-size: 12px;
+        line-height: 1.6;
+      }
+
+      .page-footer {
+        margin-top: 15px;
+        color: #8390a3;
+        font-size: 11px;
+        text-align: right;
+      }
+
+      @media (max-width: 760px) {
+        .page {
+          width: min(100% - 28px, 1540px);
+          padding-top: 32px;
+        }
+
+        .panel-heading {
+          padding: 20px 18px 16px;
+        }
+
+        .scroll-hint {
+          display: none;
+        }
+
+        .diagram-canvas {
+          margin-left: 0;
+        }
+
+        .details {
+          grid-template-columns: 1fr;
+          padding: 20px 18px 22px;
+        }
+      }
+
+      @media (max-width: 520px) {
+        .relationship-list {
+          grid-template-columns: 1fr;
+        }
+
+        .panel-heading p {
+          max-width: 250px;
+          line-height: 1.5;
+        }
+      }
+
+      @media print {
+        body {
+          background: #fff;
+        }
+
+        .page {
+          width: 100%;
+          padding: 0;
+        }
+
+        .panel {
+          border-color: #cbd5e1;
+          box-shadow: none;
+        }
+
+        .diagram-scroll {
+          overflow: visible;
+        }
+
+        .diagram-canvas {
+          margin: 0;
+          transform: scale(0.72);
+          transform-origin: top left;
+          margin-bottom: -195px;
+        }
+
+        .scroll-hint,
+        .page-footer {
+          display: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <header>
+        <div class="eyebrow">SQLite · Schema v1</div>
+        <h1>대학교 데이터베이스 관계도</h1>
+        <p class="intro">
+          <strong>university.db</strong>의 다섯 테이블, 주요 컬럼, 키 제약과 외래 키 관계를
+          한눈에 확인할 수 있습니다.
+        </p>
+        <div class="summary" aria-label="스키마 요약">
+          <span>5개 테이블</span>
+          <span>5개 관계</span>
+          <span>외래 키 제약 적용</span>
+        </div>
+      </header>
+
+      <section class="panel" aria-labelledby="diagram-title">
+        <div class="panel-heading">
+          <div>
+            <h2 id="diagram-title">엔터티 관계도</h2>
+            <p>선은 부모 테이블에서 자식 테이블 방향이며, 각 관계는 1:N입니다.</p>
+          </div>
+          <span class="scroll-hint">작은 화면에서는 좌우로 스크롤하세요</span>
+        </div>
+
+        <div class="diagram-scroll" tabindex="0" aria-label="데이터베이스 관계도, 좌우 스크롤 가능">
+          <div class="diagram-canvas">
+            <svg
+              class="relations"
+              viewBox="0 0 1440 710"
+              role="img"
+              aria-labelledby="relations-title relations-description"
+            >
+              <title id="relations-title">대학교 데이터베이스 테이블 관계선</title>
+              <desc id="relations-description">
+                건물은 학과와 일대다, 학과는 교수·학생·과목과 각각 일대다, 교수는 과목과 일대다 관계입니다.
+              </desc>
+              <defs>
+                <marker
+                  id="arrow"
+                  markerWidth="8"
+                  markerHeight="8"
+                  refX="7"
+                  refY="4"
+                  orient="auto"
+                  markerUnits="strokeWidth"
+                >
+                  <path d="M0,0 L8,4 L0,8 z" fill="#91a1b7"></path>
+                </marker>
+              </defs>
+
+              <path class="relation-line" d="M290 345 H390"></path>
+              <path class="relation-line" d="M690 300 H750 V165 H810"></path>
+              <path class="relation-line" d="M690 390 H750 V535 H810"></path>
+              <path class="relation-line" d="M540 475 V625 H1130 V390 H1170"></path>
+              <path class="relation-line" d="M1090 180 H1130 V300 H1170"></path>
+
+              <g aria-hidden="true">
+                <rect class="relation-label" x="326" y="325" width="38" height="22" rx="11"></rect>
+                <text class="relation-text" x="345" y="336">1:N</text>
+
+                <rect class="relation-label" x="701" y="268" width="38" height="22" rx="11"></rect>
+                <text class="relation-text" x="720" y="279">1:N</text>
+
+                <rect class="relation-label" x="701" y="407" width="38" height="22" rx="11"></rect>
+                <text class="relation-text" x="720" y="418">1:N</text>
+
+                <rect class="relation-label" x="870" y="604" width="38" height="22" rx="11"></rect>
+                <text class="relation-text" x="889" y="615">1:N</text>
+
+                <rect class="relation-label" x="1099" y="234" width="38" height="22" rx="11"></rect>
+                <text class="relation-text" x="1118" y="245">1:N</text>
+              </g>
+            </svg>
+
+            <article class="entity building" aria-labelledby="building-title">
+              <header class="entity-header">
+                <div class="entity-title">
+                  <h3 id="building-title">학교 건물</h3>
+                  <code>buildings</code>
+                </div>
+                <span class="entity-count">ENTITY 01</span>
+              </header>
+              <ul class="fields">
+                <li class="field">
+                  <span class="field-main"><span class="field-name">building_id</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge pk">PK</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">building_code</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge uq">UQ</span><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">building_name</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge uq">UQ</span><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">address</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge">NULL</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">floors</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge">NULL</span></span>
+                </li>
+              </ul>
+              <p class="entity-note">floors가 입력되면 1 이상의 정수</p>
+            </article>
+
+            <article class="entity department" aria-labelledby="department-title">
+              <header class="entity-header">
+                <div class="entity-title">
+                  <h3 id="department-title">학과</h3>
+                  <code>departments</code>
+                </div>
+                <span class="entity-count">ENTITY 02</span>
+              </header>
+              <ul class="fields">
+                <li class="field">
+                  <span class="field-main"><span class="field-name">department_id</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge pk">PK</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">department_code</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge uq">UQ</span><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">department_name</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge uq">UQ</span><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">building_id</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge fk">FK</span><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">office_room</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge">NULL</span></span>
+                </li>
+              </ul>
+              <p class="entity-note">building_id → buildings.building_id</p>
+            </article>
+
+            <article class="entity professor" aria-labelledby="professor-title">
+              <header class="entity-header">
+                <div class="entity-title">
+                  <h3 id="professor-title">교수</h3>
+                  <code>professors</code>
+                </div>
+                <span class="entity-count">ENTITY 03</span>
+              </header>
+              <ul class="fields">
+                <li class="field">
+                  <span class="field-main"><span class="field-name">professor_id</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge pk">PK</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">professor_no</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge uq">UQ</span><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">professor_name</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">email</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge uq">UQ</span><span class="badge">NULL</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">department_id</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge fk">FK</span><span class="badge">NN</span></span>
+                </li>
+              </ul>
+              <p class="entity-note">department_id → departments.department_id</p>
+            </article>
+
+            <article class="entity student" aria-labelledby="student-title">
+              <header class="entity-header">
+                <div class="entity-title">
+                  <h3 id="student-title">학생</h3>
+                  <code>students</code>
+                </div>
+                <span class="entity-count">ENTITY 04</span>
+              </header>
+              <ul class="fields">
+                <li class="field">
+                  <span class="field-main"><span class="field-name">student_id</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge pk">PK</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">student_no</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge uq">UQ</span><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">student_name</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">email</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge uq">UQ</span><span class="badge">NULL</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">admission_year</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">department_id</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge fk">FK</span><span class="badge">NN</span></span>
+                </li>
+              </ul>
+              <p class="entity-note">1900–2100년 입학 · department_id → 학과</p>
+            </article>
+
+            <article class="entity course" aria-labelledby="course-title">
+              <header class="entity-header">
+                <div class="entity-title">
+                  <h3 id="course-title">과목</h3>
+                  <code>courses</code>
+                </div>
+                <span class="entity-count">ENTITY 05</span>
+              </header>
+              <ul class="fields">
+                <li class="field">
+                  <span class="field-main"><span class="field-name">course_id</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge pk">PK</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">course_code</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge uq">UQ</span><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">course_name</span><span class="field-type">TEXT</span></span>
+                  <span class="badges"><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">credits</span><span class="field-type">REAL</span></span>
+                  <span class="badges"><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">department_id</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge fk">FK</span><span class="badge">NN</span></span>
+                </li>
+                <li class="field">
+                  <span class="field-main"><span class="field-name">professor_id</span><span class="field-type">INTEGER</span></span>
+                  <span class="badges"><span class="badge fk">FK</span><span class="badge">NN</span></span>
+                </li>
+              </ul>
+              <p class="entity-note">학점 0 초과·30 이하 · 담당 교수와 학과 일치</p>
+            </article>
+          </div>
+        </div>
+
+        <div class="details">
+          <section aria-labelledby="relationship-title">
+            <h2 id="relationship-title">관계 요약</h2>
+            <ul class="relationship-list">
+              <li><span class="cardinality">1:N</span><strong>학교 건물 → 학과</strong><br />학과는 건물 하나에 소속</li>
+              <li><span class="cardinality">1:N</span><strong>학과 → 교수</strong><br />교수는 학과 하나에 소속</li>
+              <li><span class="cardinality">1:N</span><strong>학과 → 학생</strong><br />학생은 학과 하나에 소속</li>
+              <li><span class="cardinality">1:N</span><strong>학과 → 과목</strong><br />과목은 개설 학과 하나에 소속</li>
+              <li><span class="cardinality">1:N</span><strong>교수 → 과목</strong><br />과목마다 담당 교수 한 명</li>
+            </ul>
+          </section>
+
+          <section aria-labelledby="legend-title">
+            <h2 id="legend-title">키 표시와 설계 메모</h2>
+            <div class="legend" aria-label="키 표시 범례">
+              <span class="legend-item"><span class="badge pk">PK</span> 기본 키</span>
+              <span class="legend-item"><span class="badge fk">FK</span> 외래 키</span>
+              <span class="legend-item"><span class="badge uq">UQ</span> 고유 값</span>
+              <span class="legend-item"><span class="badge">NN</span> 필수 값</span>
+              <span class="legend-item"><span class="badge">NULL</span> 선택 값</span>
+            </div>
+            <p class="note">
+              과목의 <code>professor_id</code>와 <code>department_id</code>는 교수 테이블의
+              복합 키를 참조해 담당 교수와 개설 학과가 일치하도록 제한합니다. 학생-과목 수강
+              관계는 별도의 연결 테이블이 필요하므로 현재 스키마에는 포함되지 않습니다.
+            </p>
+          </section>
+        </div>
+      </section>
+
+      <footer class="page-footer">Schema visualization · university.db</footer>
+    </main>
+  </body>
+</html>
